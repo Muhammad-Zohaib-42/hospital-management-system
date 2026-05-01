@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediFlow | Patient Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-neon: #00f2ff;
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+        }
+        body { background-color: var(--bg-dark); color: white; font-family: 'Inter', sans-serif; }
+        .neon-border { border: 1px solid rgba(0, 242, 255, 0.2); transition: 0.3s; }
+        .neon-border:hover { border-color: var(--primary-neon); box-shadow: 0 0 10px rgba(0, 242, 255, 0.1); }
+        .sidebar-link:hover { background: rgba(0, 242, 255, 0.1); color: var(--primary-neon); }
+        .active-link { border-right: 4px solid var(--primary-neon); background: rgba(0, 242, 255, 0.05); }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-[#1e293b] border-r border-slate-700 hidden md:flex flex-col">
+        <div class="p-6">
+            <h1 class="text-2xl font-bold text-[#00f2ff] tracking-tighter italic">MEDIFLOW</h1>
+        </div>
+        <nav class="flex-1 px-4 space-y-2">
+            <a href="#" onclick="showPage('dashboard')" class="sidebar-link active-link flex items-center p-3 rounded-lg transition">
+                <i class="fa-solid fa-chart-line mr-3"></i> Dashboard
+            </a>
+            <a href="#" onclick="showPage('registration')" class="sidebar-link flex items-center p-3 rounded-lg transition">
+                <i class="fa-solid fa-user-plus mr-3"></i> Patient Entry
+            </a>
+            <a href="#" onclick="showPage('appointments')" class="sidebar-link flex items-center p-3 rounded-lg transition">
+                <i class="fa-solid fa-calendar-check mr-3"></i> Bookings
+            </a>
+            <a href="#" onclick="showPage('records')" class="sidebar-link flex items-center p-3 rounded-lg transition">
+                <i class="fa-solid fa-file-medical mr-3"></i> Med Records
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col overflow-y-auto">
+        
+        <!-- Header -->
+        <header class="h-16 border-b border-slate-700 flex items-center justify-between px-8 bg-[#0f172a]/80 backdrop-blur-md sticky top-0 z-10">
+            <h2 id="page-title" class="text-xl font-semibold text-slate-200">Dashboard Overview</h2>
+            <div class="flex items-center space-x-4">
+                <span class="text-sm text-slate-400">Dr. Smith (Admin)</span>
+                <div class="w-10 h-10 rounded-full bg-[#00f2ff]/20 border border-[#00f2ff] flex items-center justify-center">
+                    <i class="fa-solid fa-user-md text-[#00f2ff]"></i>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <div class="p-8">
+            
+            <!-- PAGE: Dashboard -->
+            <section id="page-dashboard" class="space-y-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-[#1e293b] p-6 rounded-xl neon-border">
+                        <p class="text-slate-400 text-sm">Total Patients</p>
+                        <h3 id="stat-patients" class="text-3xl font-bold mt-2">0</h3>
+                    </div>
+                    <div class="bg-[#1e293b] p-6 rounded-xl neon-border">
+                        <p class="text-slate-400 text-sm">Active Appointments</p>
+                        <h3 id="stat-appointments" class="text-3xl font-bold mt-2 text-[#00f2ff]">0</h3>
+                    </div>
+                    <div class="bg-[#1e293b] p-6 rounded-xl neon-border">
+                        <p class="text-slate-400 text-sm">Records Filed</p>
+                        <h3 id="stat-records" class="text-3xl font-bold mt-2">0</h3>
+                    </div>
+                </div>
+                
+                <div class="bg-[#1e293b] rounded-xl overflow-hidden border border-slate-700">
+                    <div class="p-5 border-b border-slate-700 flex justify-between">
+                        <h4 class="font-bold">Recent Appointments</h4>
+                    </div>
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-800 text-slate-400 uppercase text-xs">
+                            <tr>
+                                <th class="p-4">Patient</th>
+                                <th class="p-4">Doctor</th>
+                                <th class="p-4">Time</th>
+                                <th class="p-4">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recent-appointments-list">
+                            <!-- JS injected -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- PAGE: Registration -->
+            <section id="page-registration" class="hidden max-w-2xl mx-auto bg-[#1e293b] p-8 rounded-2xl border border-slate-700">
+                <h3 class="text-2xl font-bold mb-6">Patient Registration</h3>
+                <form id="patient-form" class="space-y-4">
+                    <input type="text" id="p-name" placeholder="Full Name" class="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg focus:border-[#00f2ff] outline-none" required>
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="number" id="p-age" placeholder="Age" class="bg-slate-900 border border-slate-700 p-3 rounded-lg outline-none" required>
+                        <select id="p-gender" class="bg-slate-900 border border-slate-700 p-3 rounded-lg outline-none">
+                            <option>Male</option>
+                            <option>Female</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <input type="text" id="p-contact" placeholder="Phone Number" class="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg outline-none" required>
+                    <button type="submit" class="w-full bg-[#00f2ff] text-slate-900 font-bold p-3 rounded-lg hover:bg-cyan-400 transition">Register Patient</button>
+                </form>
+            </section>
+
+            <!-- PAGE: Appointments -->
+            <section id="page-appointments" class="hidden max-w-2xl mx-auto bg-[#1e293b] p-8 rounded-2xl border border-slate-700">
+                <h3 class="text-2xl font-bold mb-6">Book New Appointment</h3>
+                <form id="appointment-form" class="space-y-4">
+                    <select id="a-patient" class="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg outline-none" required>
+                        <option value="">Select Patient</option>
+                    </select>
+                    <select id="a-doctor" class="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg outline-none" required>
+                        <option value="">Select Doctor (Specialization)</option>
+                        <option>Dr. Ali (Cardiology)</option>
+                        <option>Dr. Sarah (Neurology)</option>
+                        <option>Dr. John (General Physician)</option>
+                    </select>
+                    <input type="datetime-local" id="a-time" class="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg outline-none" required>
+                    <button type="submit" class="w-full bg-[#00f2ff] text-slate-900 font-bold p-3 rounded-lg hover:bg-cyan-400 transition">Confirm Booking</button>
+                </form>
+            </section>
+
+            <!-- PAGE: Medical Records -->
+            <section id="page-records" class="hidden max-w-2xl mx-auto bg-[#1e293b] p-8 rounded-2xl border border-slate-700">
+                <h3 class="text-2xl font-bold mb-6">Medical Record Entry</h3>
+                <form id="record-form" class="space-y-4">
+                    <select id="r-patient" class="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg outline-none" required>
+                        <option value="">Select Patient to Add Notes</option>
+                    </select>
+                    <textarea id="r-diagnosis" placeholder="Diagnosis / Observations" rows="4" class="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg outline-none" required></textarea>
+                    <textarea id="r-prescription" placeholder="Prescription / Medicines" rows="3" class="w-full bg-slate-900 border border-slate-700 p-3 rounded-lg outline-none" required></textarea>
+                    <button type="submit" class="w-full bg-[#00f2ff] text-slate-900 font-bold p-3 rounded-lg hover:bg-cyan-400 transition">Save Record</button>
+                </form>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        // Data Structure
+        let patients = JSON.parse(localStorage.getItem('hms_patients')) || [];
+        let appointments = JSON.parse(localStorage.getItem('hms_appointments')) || [];
+        let records = JSON.parse(localStorage.getItem('hms_records')) || [];
+
+        // Simple Router
+        function showPage(pageId) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('page-' + pageId).classList.remove('hidden');
+            
+            // Update Title
+            const titles = { 'dashboard': 'Dashboard Overview', 'registration': 'Patient Registration', 'appointments': 'Appointment Booking', 'records': 'Medical History Entry' };
+            document.getElementById('page-title').innerText = titles[pageId];
+            
+            if(pageId === 'dashboard') updateDashboard();
+            refreshDropdowns();
+        }
+
+        // Logic: Patient Registration
+        document.getElementById('patient-form').onsubmit = (e) => {
+            e.preventDefault();
+            const newPatient = {
+                id: Date.now(),
+                name: document.getElementById('p-name').value,
+                age: document.getElementById('p-age').value,
+                contact: document.getElementById('p-contact').value
+            };
+            patients.push(newPatient);
+            localStorage.setItem('hms_patients', JSON.stringify(patients));
+            alert('Patient Registered!');
+            e.target.reset();
+            showPage('dashboard');
+        };
+
+        // Logic: Book Appointment
+        document.getElementById('appointment-form').onsubmit = (e) => {
+            e.preventDefault();
+            const newAppt = {
+                patient: document.getElementById('a-patient').value,
+                doctor: document.getElementById('a-doctor').value,
+                time: document.getElementById('a-time').value
+            };
+            appointments.push(newAppt);
+            localStorage.setItem('hms_appointments', JSON.stringify(appointments));
+            alert('Appointment Scheduled!');
+            e.target.reset();
+            showPage('dashboard');
+        };
+
+        // Logic: Save Record
+        document.getElementById('record-form').onsubmit = (e) => {
+            e.preventDefault();
+            const newRecord = {
+                patient: document.getElementById('r-patient').value,
+                diagnosis: document.getElementById('r-diagnosis').value,
+                prescription: document.getElementById('r-prescription').value
+            };
+            records.push(newRecord);
+            localStorage.setItem('hms_records', JSON.stringify(records));
+            alert('Medical Record Saved!');
+            e.target.reset();
+            showPage('dashboard');
+        };
+
+        // UI Helpers
+        function refreshDropdowns() {
+            const pDropdowns = [document.getElementById('a-patient'), document.getElementById('r-patient')];
+            pDropdowns.forEach(dropdown => {
+                dropdown.innerHTML = '<option value="">Select Patient</option>';
+                patients.forEach(p => {
+                    dropdown.innerHTML += `<option value="${p.name}">${p.name}</option>`;
+                });
+            });
+        }
+
+        function updateDashboard() {
+            document.getElementById('stat-patients').innerText = patients.length;
+            document.getElementById('stat-appointments').innerText = appointments.length;
+            document.getElementById('stat-records').innerText = records.length;
+
+            const list = document.getElementById('recent-appointments-list');
+            list.innerHTML = appointments.length ? '' : '<tr><td colspan="4" class="p-4 text-center text-slate-500">No appointments found.</td></tr>';
+            
+            appointments.slice(-5).reverse().forEach(a => {
+                list.innerHTML += `
+                    <tr class="border-b border-slate-700 hover:bg-slate-800/50">
+                        <td class="p-4">${a.patient}</td>
+                        <td class="p-4">${a.doctor}</td>
+                        <td class="p-4 text-[#00f2ff]">${new Date(a.time).toLocaleString()}</td>
+                        <td class="p-4"><span class="px-2 py-1 bg-green-500/10 text-green-500 rounded text-xs">Confirmed</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Init
+        updateDashboard();
+    </script>
+</body>
+</html>
